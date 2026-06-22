@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentCite Pro — pricing</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:560px;margin:8vh auto;padding:0 20px;color:#1a1a2e}.card{border:1px solid #e3e3ef;border-radius:14px;padding:28px;margin-top:20px}button{background:#5b3df5;color:#fff;border:0;border-radius:8px;padding:12px 22px;font-size:16px;cursor:pointer}code{background:#f0f0f5;padding:2px 6px;border-radius:4px}</style></head>
+<body>
+<h1>AgentCite Pro</h1>
+<div class="card">
+<h2>Pro — $19/mo</h2>
+<p>5,000 verified-citation API calls/day. Real, DOI-backed sources for AI content &amp; agents.</p>
+<p>Free tier: 25 calls/day, no key needed.</p>
+<button id="sub">Subscribe to Pro</button>
+<p id="msg" style="color:#b00"></p>
+</div>
+<script>
+document.getElementById('sub').onclick = async () => {
+  const m = document.getElementById('msg'); m.textContent = 'Redirecting to secure checkout…';
+  try { const r = await fetch('/api/checkout',{method:'POST'}); const d = await r.json();
+    if (d.url) location.href = d.url; else m.textContent = d.detail || 'Checkout not available yet.';
+  } catch(e){ m.textContent = 'Error starting checkout.'; }
+};
+</script>
+</body></html>

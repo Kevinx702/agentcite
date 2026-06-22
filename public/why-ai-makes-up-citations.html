@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does ChatGPT make up citations (and how to stop it)</title>
+<meta name="description" content="LLMs fabricate citations with fake DOIs because they predict plausible text, not retrieve real sources. Here's why it happens, why it hurts your content, and how to get real, verifiable citations instead.">
+<link rel="canonical" href="https://agentcite-api.vercel.app/why-ai-makes-up-citations.html">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"Why does ChatGPT make up citations?","acceptedAnswer":{"@type":"Answer","text":"LLMs generate text by predicting the most plausible next tokens, not by retrieving real records. A citation is just a pattern (Author, Year, Journal, DOI), so the model produces a realistic-looking one even when no such paper exists. The fabricated DOI often doesn't resolve. The fix is to pull citations from a real database instead of asking the model to recall them."}},
+  {"@type":"Question","name":"How do I stop AI from hallucinating sources?","acceptedAnswer":{"@type":"Answer","text":"Don't ask the LLM for citations directly. Retrieve real ones from a scholarly database (e.g. openAlex) and have the model use only those. Tools like AgentCite return real, DOI-backed works for a topic so your content cites verifiable sources."}},
+  {"@type":"Question","name":"Why do fake citations hurt my content?","acceptedAnswer":{"@type":"Answer","text":"Beyond being wrong, unverifiable claims and dead DOIs are exactly what Google's E-E-A-T / helpful-content systems demote. Real, resolvable citations are a trust signal; fabricated ones are a liability."}}]
+}
+</script>
+<style>
+  body{font:16px/1.7 system-ui,-apple-system,sans-serif;max-width:720px;margin:0 auto;padding:0 22px;color:#16162a}
+  h1{margin-top:48px;line-height:1.15}h2{margin-top:34px}
+  a{color:#5b3df5}code{background:#f0f0f8;padding:2px 6px;border-radius:5px;font-family:ui-monospace,Menlo,monospace}
+  .box{border:1px solid #e6e6f0;border-radius:12px;padding:20px;background:#fafaff;margin:28px 0}
+  .box input{width:100%;padding:11px 13px;border:1px solid #e6e6f0;border-radius:9px;font-size:1rem;margin:8px 0}
+  .box button{background:#5b3df5;color:#fff;border:0;padding:10px 18px;border-radius:9px;font-weight:600;cursor:pointer}
+  #out{white-space:pre-wrap;background:#fff;border:1px solid #e6e6f0;border-radius:9px;padding:13px;margin-top:10px;min-height:30px;font-size:.9rem}
+  .cta{display:inline-block;background:#5b3df5;color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:10px}
+  footer{margin:48px 0;color:#5a5a72;font-size:.9rem;border-top:1px solid #e6e6f0;padding-top:18px}
+</style>
+</head>
+<body>
+<h1>Why does ChatGPT make up citations — and how to stop it</h1>
+<p>If you've asked an AI for sources, you've probably seen it: confident, perfectly-formatted citations — author, year, journal, DOI — that turn out to be completely invented. The DOI doesn't resolve. The paper doesn't exist. Here's why that happens and what actually fixes it.</p>
+
+<h2>Why it happens</h2>
+<p>An LLM doesn't <em>look up</em> a citation — it <strong>predicts plausible text</strong>. A reference is just a recognizable pattern, so the model fills in a realistic-looking one whether or not the underlying paper is real. It's not lying; it has no database to check against. That's also why the made-up DOIs so often 404: they're statistically shaped, not retrieved.</p>
+
+<h2>Why it's a real problem</h2>
+<p>Two reasons. First, fabricated sources quietly poison research and any content built on them. Second — and this catches a lot of people — <strong>unverifiable claims and dead links are exactly what Google's E-E-A-T and helpful-content systems demote.</strong> Real, resolvable citations are a trust signal; invented ones are a liability that can sink a page's rankings.</p>
+
+<h2>The fix: retrieve, don't recall</h2>
+<p>The reliable pattern is to stop asking the model to remember citations and instead <strong>pull real ones from a scholarly database</strong>, then let the model use only those. That's exactly what <a href="/">AgentCite</a> does: give it a topic and it returns the most relevant <em>real</em> peer-reviewed works from openAlex (250M+ records), each with a resolvable DOI. There's no fabrication path — every result is a real record.</p>
+
+<div class="box">
+  <strong>Try it — type a topic, get real citations (no signup):</strong>
+  <input id="topic" value="magnesium glycinate sleep" placeholder="e.g. red light therapy hair growth">
+  <button onclick="run()">Get real citations</button>
+  <div id="out">Results appear here…</div>
+</div>
+
+<p>It's available as a plain REST API and as an <a href="/docs.html">MCP server</a> your AI agents can call mid-workflow, so the verification happens automatically. Free tier is 25 lookups/day.</p>
+
+<p><a class="cta" href="/">See how AgentCite works →</a></p>
+
+<footer>
+AgentCite — real, DOI-backed citations for AI content &amp; agents. <a href="/">Home</a> · <a href="/docs.html">Docs</a> · data from <a href="https://openalex.org">openAlex</a> (CC0).
+</footer>
+
+<script>
+async function run(){
+  var t=document.getElementById('topic').value.trim(),out=document.getElementById('out');
+  if(!t){out.textContent='Enter a topic.';return;}
+  out.textContent='Fetching real citations…';
+  try{
+    var r=await fetch('/api/cite?topic='+encodeURIComponent(t)+'&n=4'),d=await r.json();
+    var works=(d.works||d.results||[]);
+    if(!works.length){out.textContent='No results — try a broader topic.';return;}
+    out.textContent=works.map(function(w){
+      var who=(w.first_author||(w.authorships&&w.authorships[0]&&w.authorships[0].author&&w.authorships[0].author.display_name)||'')||'';
+      var yr=w.year||w.publication_year||'',doi=w.doi_url||w.doi||'';
+      return '• '+(who?who+' et al. ':'')+(yr?'('+yr+') ':'')+(w.title||w.display_name||'')+(doi?'\n  '+doi:'');
+    }).join('\n\n');
+  }catch(e){out.textContent='Error: '+e.message;}
+}
+</script>
+</body>
+</html>

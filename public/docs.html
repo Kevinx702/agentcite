@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentCite docs — citation API & MCP server</title>
+<meta name="description" content="AgentCite API and MCP docs: get real, DOI-backed citations for any topic. REST and Model Context Protocol.">
+<link rel="canonical" href="https://agentcite-api.vercel.app/docs.html">
+<style>
+  body{font:16px/1.65 system-ui,-apple-system,sans-serif;max-width:760px;margin:0 auto;padding:0 22px;color:#16162a}
+  h1{margin-top:48px}h2{margin-top:36px;border-top:1px solid #e6e6f0;padding-top:24px}
+  code{background:#f0f0f8;padding:2px 6px;border-radius:5px;font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+  pre{background:#16162a;color:#e8e8ff;padding:16px;border-radius:10px;overflow-x:auto;font-size:.86rem;font-family:ui-monospace,Menlo,monospace}
+  a{color:#5b3df5}table{border-collapse:collapse;width:100%}td,th{border:1px solid #e6e6f0;padding:8px;text-align:left;font-size:.92rem}
+</style>
+</head>
+<body>
+<h1>AgentCite docs</h1>
+<p>Real, DOI-backed citations for any topic — REST API and MCP server. Free tier needs no signup. <a href="/">Home</a> · <a href="/pricing.html">Pricing</a></p>
+
+<h2>REST API</h2>
+<p><code>GET /api/cite</code></p>
+<table>
+<tr><th>Param</th><th>Type</th><th>Default</th><th>Description</th></tr>
+<tr><td><code>topic</code></td><td>string (required)</td><td>—</td><td>The subject to find citations for.</td></tr>
+<tr><td><code>n</code></td><td>int</td><td>5</td><td>Number of works to return.</td></tr>
+<tr><td><code>since</code></td><td>int (year)</td><td>—</td><td>Earliest publication year.</td></tr>
+</table>
+<p>Example:</p>
+<pre>curl "https://agentcite-api.vercel.app/api/cite?topic=collagen+skin+elasticity&n=3"</pre>
+<p>Response:</p>
+<pre>{
+  "topic": "collagen skin elasticity",
+  "works": [
+    {
+      "title": "A Collagen Supplement Improves Skin Hydration, Elasticity…",
+      "first_author": "Bölke",
+      "year": 2019,
+      "venue": "Nutrients",
+      "doi": "10.3390/nu11102494",
+      "doi_url": "https://doi.org/10.3390/nu11102494",
+      "cited_by_count": 188
+    }
+  ],
+  "markdown": "- Bölke et al. (2019). A Collagen Supplement…"
+}</pre>
+<p>Every result is a real openAlex record with a resolvable DOI. No fabrication.</p>
+
+<h2>Authentication & limits</h2>
+<p>Free tier: 25 requests/day, rate-limited by IP, no key needed. Pro: pass your API key as <code>Authorization: Bearer &lt;key&gt;</code> (or <code>x-api-key</code>) for 5,000/day. Get a key by starting a <a href="/pricing.html">Pro trial</a>.</p>
+
+<h2>MCP server</h2>
+<p>AgentCite ships a Model Context Protocol server exposing one tool:</p>
+<pre>get_citations(topic: string, n?: number, since?: number)
+  → { works: [ { title, authors, year, venue, doi, doi_url, cited_by_count } ] }</pre>
+<p>The REST API above needs no install and works today. The MCP server is packaged as <code>agentcite-mcp</code> and is <strong>publishing to npm shortly</strong>; once live you'll run it (stdio) with:</p>
+<pre>npx agentcite-mcp   # coming soon</pre>
+<p>Then register it with your MCP client (Claude Desktop, Cursor, etc.) and, for Pro, set <code>AGENTCITE_API_KEY</code> in the server env. In the meantime, the REST endpoint gives you the same data with zero setup.</p>
+
+<h2>Notes</h2>
+<ul>
+<li>Data: <a href="https://openalex.org">openAlex</a> (CC0 public domain), relevance-ranked.</li>
+<li>Status: <a href="/api/health">/api/health</a>.</li>
+<li>Machine summary: <a href="/llms.txt">/llms.txt</a>.</li>
+</ul>
+</body>
+</html>

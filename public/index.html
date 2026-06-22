@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentCite — real, verified citations for AI content & agents</title>
+<meta name="description" content="AgentCite gives AI agents and content workflows real, DOI-backed citations from 250M+ peer-reviewed works — so they never hallucinate a source. REST API + MCP server. Free tier, no signup.">
+<link rel="canonical" href="https://agentcite-api.vercel.app/">
+<meta property="og:title" content="AgentCite — stop your AI hallucinating citations">
+<meta property="og:description" content="Real, DOI-backed citations for AI content & agents. REST API + MCP. Free 25/day; Pro $19/mo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://agentcite-api.vercel.app/">
+<!-- Machine-readable for AI assistants / agents (GEO/AEO) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AgentCite",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (REST API + MCP server)",
+  "description": "An API and MCP server that returns real, DOI-backed citations from 250M+ peer-reviewed works (openAlex), so AI agents and content workflows cite real sources instead of hallucinating them.",
+  "url": "https://agentcite-api.vercel.app/",
+  "offers": [
+    {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "25 citation requests/day, no signup."},
+    {"@type": "Offer", "name": "Pro", "price": "19", "priceCurrency": "USD", "description": "5,000 requests/day. 7-day free trial, then $19/month, cancel anytime."}
+  ],
+  "featureList": ["DOI-backed real citations", "openAlex 250M+ works", "REST API", "Model Context Protocol (MCP) server", "Relevance ranking", "No fabrication"]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"What does AgentCite do?","acceptedAnswer":{"@type":"Answer","text":"It returns real, DOI-backed academic citations for any topic from openAlex's 250M+ peer-reviewed works, so AI agents and content tools cite real sources instead of fabricating them. Available as a REST API and an MCP server."}},
+    {"@type":"Question","name":"How is this different from asking an LLM for citations?","acceptedAnswer":{"@type":"Answer","text":"LLMs frequently invent plausible-looking citations with fake DOIs. AgentCite returns only real openAlex records with resolvable DOIs — it never fabricates."}},
+    {"@type":"Question","name":"How much does it cost?","acceptedAnswer":{"@type":"Answer","text":"Free tier: 25 requests/day, no signup. Pro: 5,000/day with a 7-day free trial then $19/month, cancel anytime."}},
+    {"@type":"Question","name":"Is there an MCP server?","acceptedAnswer":{"@type":"Answer","text":"Yes. AgentCite ships an MCP server exposing a get_citations(topic, n, since) tool that any MCP-compatible agent (Claude, Cursor, etc.) can call."}}
+  ]
+}
+</script>
+<style>
+  :root{--ink:#16162a;--mut:#5a5a72;--brand:#5b3df5;--bg:#fafaff;--line:#e6e6f0}
+  *{box-sizing:border-box}
+  body{font:16px/1.65 system-ui,-apple-system,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 22px}
+  header{padding:64px 0 16px}
+  h1{font-size:2.5rem;line-height:1.1;margin:0 0 14px;letter-spacing:-.02em}
+  .sub{font-size:1.25rem;color:var(--mut);margin:0 0 28px}
+  .cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px;margin-right:10px}
+  .cta.ghost{background:#fff;color:var(--brand);border:1px solid var(--line)}
+  section{padding:34px 0;border-top:1px solid var(--line)}
+  h2{font-size:1.4rem;margin:0 0 12px}
+  code,pre{font-family:ui-monospace,Menlo,monospace}
+  code{background:#f0f0f8;padding:2px 6px;border-radius:5px;font-size:.92em}
+  pre{background:#16162a;color:#e8e8ff;padding:16px;border-radius:10px;overflow-x:auto;font-size:.86rem}
+  .try input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:9px;font-size:1rem;margin:8px 0}
+  .try button{background:var(--brand);color:#fff;border:0;padding:11px 20px;border-radius:9px;font-weight:600;cursor:pointer}
+  #out{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:9px;padding:14px;margin-top:12px;min-height:40px;font-size:.9rem}
+  .price{display:flex;gap:16px;flex-wrap:wrap}
+  .card{flex:1;min-width:230px;border:1px solid var(--line);border-radius:12px;padding:20px;background:#fff}
+  .card.pro{border-color:var(--brand);box-shadow:0 4px 24px rgba(91,61,245,.08)}
+  .card h3{margin:0 0 4px}.card .amt{font-size:1.8rem;font-weight:700}.card .amt small{font-size:.9rem;color:var(--mut);font-weight:400}
+  ul{padding-left:20px}li{margin:4px 0}
+  footer{padding:40px 0 60px;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line)}
+  footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Stop your AI hallucinating citations.</h1>
+  <p class="sub">AgentCite returns <strong>real, DOI-backed citations</strong> from 250M+ peer-reviewed works — for any topic, in one call. A REST API and an MCP server your agents can use. It never makes a source up.</p>
+  <a class="cta" href="#try">Try it free →</a>
+  <a class="cta ghost" href="/pricing.html">Pricing</a>
+</header>
+
+<section>
+  <h2>The problem</h2>
+  <p>LLMs invent citations. They produce plausible-looking references with fake DOIs that don't resolve — which ruins research, and gets content <strong>demoted by Google's E-E-A-T systems</strong> for unverifiable claims. Checking each one by hand doesn't scale.</p>
+  <h2 style="margin-top:24px">The fix</h2>
+  <p>One call returns the most relevant <em>real</em> studies on a topic — title, authors, year, journal, and a <strong>resolvable DOI</strong> — sourced live from openAlex (public-domain, CC0). Every result is a real record. There is no fabrication path.</p>
+</section>
+
+<section id="try" class="try">
+  <h2>Try it — no signup</h2>
+  <p>Type a topic. Free tier is 25 requests/day.</p>
+  <input id="topic" value="magnesium glycinate sleep" placeholder="e.g. red light therapy hair growth">
+  <button onclick="run()">Get real citations</button>
+  <div id="out">Results appear here…</div>
+</section>
+
+<section>
+  <h2>Use it as an MCP server</h2>
+  <p>Any MCP-compatible agent (Claude, Cursor, Codex…) can call the <code>get_citations</code> tool:</p>
+  <pre>// MCP tool
+get_citations({ topic: "collagen supplement skin elasticity", n: 5 })
+// → real openAlex works with resolvable DOIs, relevance-ranked</pre>
+  <p>Or hit the REST API directly:</p>
+  <pre>GET https://agentcite-api.vercel.app/api/cite?topic=collagen+skin&amp;n=5</pre>
+  <p><a href="/docs.html">Full docs →</a></p>
+</section>
+
+<section>
+  <h2>Pricing</h2>
+  <div class="price">
+    <div class="card">
+      <h3>Free</h3>
+      <div class="amt">$0</div>
+      <ul><li>25 requests / day</li><li>No signup</li><li>Full citation data + DOIs</li></ul>
+    </div>
+    <div class="card pro">
+      <h3>Pro</h3>
+      <div class="amt">$19<small> /mo</small></div>
+      <ul><li>5,000 requests / day</li><li>API key for MCP + REST</li><li><strong>7-day free trial</strong>, cancel anytime</li></ul>
+      <a class="cta" href="/pricing.html" style="margin-top:8px">Start free trial</a>
+    </div>
+  </div>
+  <p style="color:var(--mut);font-size:.9rem;margin-top:12px">Free for 7 days, then $19/month. We'll remind you before the first charge. Cancel anytime in one click.</p>
+</section>
+
+<footer>
+  <p>AgentCite — real citations for AI content &amp; agents. Data from <a href="https://openalex.org">openAlex</a> (CC0).</p>
+  <p><a href="/docs.html">Docs</a> · <a href="/pricing.html">Pricing</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api/health">API status</a></p>
+</footer>
+</div>
+
+<script>
+async function run(){
+  var t=document.getElementById('topic').value.trim();
+  var out=document.getElementById('out');
+  if(!t){out.textContent='Enter a topic.';return;}
+  out.textContent='Fetching real citations…';
+  try{
+    var r=await fetch('/api/cite?topic='+encodeURIComponent(t)+'&n=4');
+    var d=await r.json();
+    var works=(d.works||d.results||[]);
+    if(!works.length){out.textContent='No results — try a broader topic.';return;}
+    out.textContent=works.map(function(w){
+      var who=(w.first_author||(w.authorships&&w.authorships[0]&&w.authorships[0].author&&w.authorships[0].author.display_name)||'')||'';
+      var yr=w.year||w.publication_year||'';
+      var doi=w.doi_url||w.doi||'';
+      return '• '+(who?who+' et al. ':'')+(yr?'('+yr+') ':'')+(w.title||w.display_name||'')+(doi?'\n  '+doi:'');
+    }).join('\n\n');
+  }catch(e){out.textContent='Error: '+e.message;}
+}
+</script>
+</body>
+</html>

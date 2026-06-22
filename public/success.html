@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentCite — you're subscribed</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:600px;margin:8vh auto;padding:0 20px;color:#1a1a2e}code{background:#f0f0f5;padding:6px 10px;border-radius:6px;display:inline-block;word-break:break-all}</style></head>
+<body>
+<h1>You're on Pro 🎉</h1>
+<p>Your AgentCite API key (save it now — shown once):</p>
+<p><code id="key">loading…</code></p>
+<p>Use it via the <code>X-API-Key</code> header on <code>/api/cite</code>, or set <code>AGENTCITE_API_KEY</code> in your MCP config.</p>
+<script>
+const sid = new URLSearchParams(location.search).get('session_id');
+(async()=>{ const el=document.getElementById('key');
+  if(!sid){el.textContent='No session id.';return;}
+  try{ const r=await fetch('/api/key?session_id='+encodeURIComponent(sid)); const d=await r.json();
+    el.textContent = d.api_key || (d.detail||'Key not ready — check your email or contact support.');
+  }catch(e){ el.textContent='Error retrieving key.'; }
+})();
+</script>
+</body></html>
