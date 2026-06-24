@@ -1,0 +1,40 @@
+{
+  "name": "agentcite-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that returns real, DOI-backed peer-reviewed citations for any topic (openAlex) — so AI agents stop hallucinating sources.",
+  "license": "MIT",
+  "type": "commonjs",
+  "bin": {
+    "agentcite-mcp": "server.js"
+  },
+  "main": "server.js",
+  "files": [
+    "server.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "citations",
+    "openalex",
+    "research",
+    "fact-checking",
+    "references",
+    "doi",
+    "ai",
+    "llm"
+  ],
+  "homepage": "https://agentcite-api.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kevinx702/agentcite.git",
+    "directory": "mcp"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0"
+  }
+}
